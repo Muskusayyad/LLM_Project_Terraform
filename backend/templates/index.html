@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terraform Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="container">
+    <h2>Terraform Script Generator</h2>
+
+    <form action="/generate" method="POST" id="generator-form">
+        <textarea name="description" placeholder="Describe your infrastructure..." required>{{ request.form.description if request.form.description else "" }}</textarea>
+        <button type="submit">Generate Script</button>
+    </form>
+
+    {% if generated %}
+    <div class="result-section">
+        <p class="success">✅ Terraform script generated successfully!</p>
+        <p>Saved as: <strong>{{ filename }}</strong> in <em>generated_scripts/</em> folder.</p>
+
+        <!-- Editing panel removed -->
+
+        <button id="download-btn">Download Script</button>
+    </div>
+
+    <script>
+document.addEventListener("DOMContentLoaded", function() {
+    const terraformCode = {{ terraform_code | tojson | safe }};
+    const downloadBtn = document.getElementById("download-btn");
+    if (downloadBtn) {
+        downloadBtn.addEventListener("click", function() {
+            const blob = new Blob([terraformCode], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "{{ filename }}";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
+});
+</script>
+
+
+    {% endif %}
+</div>
+</body>
+</html>
